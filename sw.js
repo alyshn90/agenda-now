@@ -1,5 +1,5 @@
-const CACHE_NAME = 'agenda-now-v6';
-const CDN_CACHE = 'agenda-cdn-v6';
+const CACHE_NAME = 'agenda-now-v7';
+const CDN_CACHE = 'agenda-cdn-v7';
 
 // Önbelleğe alınacak dış kaynaklar (index.html'in kullandığı adreslerle aynı olmalı)
 const CDN_URLS = [
@@ -19,7 +19,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(
     Promise.all([
       caches.open(CACHE_NAME).then((cache) =>
-        Promise.all(['./', './index.html', './24kasim.js'].map((u) => cache.add(u).catch(() => {})))
+        Promise.all(['./', './index.html', './24kasim.js', './gunler.js', './ozelgun.js'].map((u) => cache.add(u).catch(() => {})))
       ),
       caches.open(CDN_CACHE).then((cache) =>
         Promise.all(CDN_URLS.map((u) => cache.add(u).catch((err) => console.log('Önbelleğe alma hatası:', u, err))))
@@ -63,16 +63,18 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // A2) 24 Kasım sürpriz dosyası: önce ağ, çevrimdışıysa önbellek (?v=1 gibi parametreleri yok sayar)
-  if (url.origin === self.location.origin && url.pathname.endsWith('/24kasim.js')) {
+  // A2) Özel gün dosyaları (24kasim.js, gunler.js, ozelgun.js): önce ağ, çevrimdışıysa önbellek (?v=1 gibi parametreleri yok sayar)
+  var ozel = url.origin === self.location.origin && url.pathname.match(/\/(24kasim|gunler|ozelgun)\.js$/);
+  if (ozel) {
+    const key = './' + ozel[1] + '.js';
     e.respondWith(
       fetch(req).then((res) => {
         if (cacheable(res)) {
           const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./24kasim.js', clone));
+          caches.open(CACHE_NAME).then((cache) => cache.put(key, clone));
         }
         return res;
-      }).catch(() => caches.match('./24kasim.js', { ignoreSearch: true }).then((hit) => hit || new Response('', { status: 504 })))
+      }).catch(() => caches.match(key, { ignoreSearch: true }).then((hit) => hit || new Response('', { status: 504 })))
     );
     return;
   }
