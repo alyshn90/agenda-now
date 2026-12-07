@@ -47,9 +47,9 @@
       acilis: { satir1: 'Mutlu Yıllar!', satir2: '2027 sağlık, huzur ve güzel günler getirsin', konfeti: 'kar' },
       kayanYazi: { metin: yilbasiMetin } }),
 
-    // 3-30 Aralık: kış teması, geri sayım, günde bir kez hafif kar (yazısız)
+    // 3-30 Aralık: kış teması, geri sayım, her açılışta ve yenilemede hafif kar (yazısız)
     tema({ id: 'yilbasi', tarihler: ['2026-12-03/2026-12-30'], emoji: '🎄',
-      acilis: { yazi: false, konfeti: 'kar', siklik: 'gunde1', sure: 3500 },
+      acilis: { yazi: false, konfeti: 'kar', sure: 3500 },
       kayanYazi: { metin: yilbasiMetin } })
 
     // Mesajlar (zarf) son hafta eklenecek: 'mesajlar' ve 'kisiler' alanları
@@ -75,7 +75,7 @@
   if (!ev) return;
 
   var s = document.createElement('script');
-  s.src = 'ozelgun.js?v=3';
+  s.src = 'ozelgun.js?v=4';
   s.onload = function () { window.OzelGun.baslat(ev, { force: !!zorla }); };
   document.body.appendChild(s);
 })();
