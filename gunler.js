@@ -29,7 +29,8 @@
     renkler: ['#16a34a', '#dc2626', '#f59e0b'],      // yeşil - kırmızı - altın
     kart: ['#14532d', '#166534'],
     vurgu: '#fcd34d',
-    parcacik: 'yuvarlak'                             // tarih kutusunda süs ışığı gibi yuvarlak noktalar
+    parcacik: 'yuvarlak',                            // tarih kutusunda yuvarlak noktalar
+    ustAlan: { vurgu: '#16a34a', koyu: '#22c55e' }   // sabit üst bar + tarih şeridi: yeşil vurgu, hafif zemin, ince renkli çizgi
   };
 
   function tema(ekstra) {
@@ -74,7 +75,7 @@
   if (!ev) return;
 
   var s = document.createElement('script');
-  s.src = 'ozelgun.js?v=2';
+  s.src = 'ozelgun.js?v=3';
   s.onload = function () { window.OzelGun.baslat(ev, { force: !!zorla }); };
   document.body.appendChild(s);
 })();

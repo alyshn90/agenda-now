@@ -101,6 +101,10 @@
         100% { bottom: 110%;  transform: translateX(-5px) rotate(360deg); opacity: 0; }
       }
       .og-round .og-p { border-radius: 50%; }
+      html.og-ust.light #appHeader, html.og-ust.light #dateStrip { --accent: var(--og-ust); background-image: linear-gradient(var(--og-ust-tl), var(--og-ust-tl)) !important; }
+      html.og-ust:not(.light) #appHeader, html.og-ust:not(.light) #dateStrip { --accent: var(--og-ust-d); background-image: linear-gradient(var(--og-ust-td), var(--og-ust-td)) !important; }
+      html.og-ust #dateStrip::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
+        background: linear-gradient(90deg, var(--og-c1), var(--og-c2), var(--og-c3)); }
       .og-badge > :not(.og-p):not(.og-ticker) { position: relative; z-index: 1; }
 
       .og-ticker { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 3; display: none; align-items: center;
@@ -151,12 +155,37 @@
     document.head.appendChild(style);
     if (SADE) root.classList.add('og-sade');
     if (ev.parcacik === 'yuvarlak') root.classList.add('og-round');
+    if (ev.ustAlan) {
+      var ua = ev.ustAlan;
+      root.style.setProperty('--og-ust', ua.vurgu);
+      root.style.setProperty('--og-ust-d', ua.koyu || ua.vurgu);
+      root.style.setProperty('--og-ust-tl', rgba(ua.vurgu, .07));
+      root.style.setProperty('--og-ust-td', rgba(ua.koyu || ua.vurgu, .12));
+      root.classList.add('og-ust');
+    }
 
     // ---------- konfeti / kar ----------
     var CONFETTI_URL = 'https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js';
     var showId = 0, cleanupCurrent = null;
     var konfetiTur = (ev.acilis && ev.acilis.konfeti) || (SADE ? 'yok' : 'konfeti');
     var COLORS = konfetiTur === 'kar' ? ['#ffffff', '#dbeafe', '#bfdbfe'] : renkler.concat(['#FCD34D', '#34D399', '#60A5FA']);
+
+    // Altı kollu kar tanesi (dolu çokgenlerden): merkez (100,100), kol uzunluğu 80
+    function flakePath() {
+      var cx = 100, cy = 100, hw = 4, d = '';
+      function seg(x1, y1, x2, y2) {
+        var dx = x2 - x1, dy = y2 - y1, l = Math.sqrt(dx * dx + dy * dy), nx = -dy / l * hw, ny = dx / l * hw;
+        d += 'M' + (x1 + nx).toFixed(1) + ' ' + (y1 + ny).toFixed(1) + 'L' + (x2 + nx).toFixed(1) + ' ' + (y2 + ny).toFixed(1) +
+             'L' + (x2 - nx).toFixed(1) + ' ' + (y2 - ny).toFixed(1) + 'L' + (x1 - nx).toFixed(1) + ' ' + (y1 - ny).toFixed(1) + 'Z';
+      }
+      for (var k = 0; k < 6; k++) {
+        var a = Math.PI / 3 * k, bx = cx + 48 * Math.cos(a), by = cy + 48 * Math.sin(a);
+        seg(cx, cy, cx + 80 * Math.cos(a), cy + 80 * Math.sin(a));
+        seg(bx, by, bx + 27 * Math.cos(a - .87), by + 27 * Math.sin(a - .87));
+        seg(bx, by, bx + 27 * Math.cos(a + .87), by + 27 * Math.sin(a + .87));
+      }
+      return d;
+    }
 
     function loadConfetti(cb) {
       if (window.confetti) return cb(true);
@@ -190,13 +219,17 @@
         (function loop() { updateHole(); raf = requestAnimationFrame(loop); })();
 
         if (konfetiTur === 'kar') {
+          var acik = root.classList.contains('light');
+          var karRenk = acik ? ['#38bdf8', '#60a5fa', '#7dd3fc', '#3b82f6', '#93c5fd'] : ['#ffffff', '#e0f2fe', '#bae6fd'];
+          var sekil = 'circle';
+          try { if (window.confetti.shapeFromPath) sekil = window.confetti.shapeFromPath({ path: flakePath() }); } catch (e) { sekil = 'circle'; }
           spawn = setInterval(function () {
             if (Date.now() > end) { clearInterval(spawn); return; }
-            for (var i = 0; i < 4; i++) {
-              fire({ particleCount: 1, startVelocity: 0, angle: 90, spread: 30, gravity: .35, drift: (Math.random() - .5) * 1.2,
-                ticks: 500, scalar: 1 + Math.random() * .8, shapes: ['circle'], colors: COLORS, origin: { x: Math.random(), y: -.05 } });
+            for (var i = 0; i < 3; i++) {
+              fire({ particleCount: 1, startVelocity: 0, angle: 90, spread: 30, gravity: .35, drift: (Math.random() - .5) * 1.2, flat: true,
+                ticks: 500, scalar: 1.4 + Math.random() * 1.3, shapes: [sekil], colors: karRenk, origin: { x: Math.random(), y: -.05 } });
             }
-          }, 90);
+          }, 110);
         } else {
           if (!o.rain) fire({ particleCount: 120, spread: 100, origin: { x: .5, y: .55 }, colors: COLORS });
           spawn = setInterval(function () {
@@ -251,17 +284,24 @@
       if (!span || !span.animate) return;
       tickerBusy = true;
       span.textContent = tkMetin();   // geri sayım gibi değişen metinler için
-      t.style.display = 'flex'; t.style.opacity = '0';
-      requestAnimationFrame(function () {
-        t.style.opacity = '1';
-        var W = t.clientWidth, T = span.offsetWidth;
-        var dur = Math.max(5000, (W + T) / (tk.pxPerSn || 55) * 1000);
-        var a = span.animate([{ transform: 'translateX(' + W + 'px)' }, { transform: 'translateX(' + (-T) + 'px)' }], { duration: dur, easing: 'linear' });
-        a.onfinish = function () {
-          t.style.opacity = '0';
-          setTimeout(function () { t.style.display = 'none'; tickerBusy = false; }, 300);
-        };
-      });
+      t.style.visibility = 'hidden'; t.style.display = 'flex'; t.style.opacity = '0';
+      var W = t.clientWidth, T = span.offsetWidth;
+      span.style.transform = 'translateX(' + W + 'px)';      // başlangıçta kutunun dışında bekle
+      var dur = Math.max(5000, (W + T) / (tk.pxPerSn || 55) * 1000);
+      var a = span.animate(
+        [{ transform: 'translateX(' + W + 'px)' }, { transform: 'translateX(' + (-T) + 'px)' }],
+        { duration: dur, easing: 'linear', fill: 'forwards' });   // bitince başa dönmez, solda kalır
+      t.style.visibility = 'visible';
+      requestAnimationFrame(function () { t.style.opacity = '1'; });
+      a.onfinish = function () {
+        t.style.opacity = '0';
+        setTimeout(function () {
+          t.style.display = 'none';
+          try { a.cancel(); } catch (e) {}
+          span.style.transform = '';
+          tickerBusy = false;
+        }, 350);
+      };
     }
     if (tk) setTimeout(function () { runTicker(); setInterval(runTicker, tk.aralikMs || 30000); }, tk.ilkMs || 12000);
 
