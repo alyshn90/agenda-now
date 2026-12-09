@@ -10,7 +10,7 @@
      kayanYazi   { metin: 'yazı' veya function, aralikMs, ilkMs, pxPerSn }   → tarih kutusunda haber bandı
      mesajlar    { sabah, ders, teneffus, ogle, bos, aksam, genel }           → zarf + dönen kart
      kisiler     { "ad-soyad": { ozel: "...", genel: [...] } }               → kişiye özel mesajlar
-     renkler [3 renk]  emoji  vurgu  kart [2 renk]  parcacik: 'yuvarlak'  imza  sade
+     renkler [3 renk]  emoji  vurgu  kart [2 renk]  parcacik: 'kristal'|'yuvarlak'  imza  sade
    ========================================================= */
 (function () {
   'use strict';
@@ -75,7 +75,7 @@
   if (!ev) return;
 
   var s = document.createElement('script');
-  s.src = 'ozelgun.js?v=4';
+  s.src = 'ozelgun.js?v=6';
   s.onload = function () { window.OzelGun.baslat(ev, { force: !!zorla }); };
   document.body.appendChild(s);
 })();

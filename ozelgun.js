@@ -21,6 +21,17 @@
     opts = opts || {};
     var FORCE = !!opts.force;
     var K = 'og_' + ev.id + '_';
+    var SURUM = '6';
+    var DEBUG = /[?&]debug/.test(location.search);
+    function debugLabel(t) {
+      if (!DEBUG) return;
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:10001;background:rgba(0,0,0,.8);color:#fff;font:12px/1.4 monospace;padding:6px 8px;border-radius:6px;pointer-events:none;max-width:90%';
+      d.textContent = 'ozelgun v' + SURUM + ' | ' + ev.id + ' | ' + t;
+      document.body.appendChild(d);
+      setTimeout(function () { if (d.parentNode) d.remove(); }, 9000);
+    }
+    debugLabel('yuklendi');
     var SADE = !!ev.sade;
     var renkler = ev.renkler || VARSAYILAN.renkler;
     var kart = ev.kart || VARSAYILAN.kart;
@@ -101,6 +112,15 @@
         100% { bottom: 110%;  transform: translateX(-5px) rotate(360deg); opacity: 0; }
       }
       .og-round .og-p { border-radius: 50%; }
+      .og-crystal .og-p { width: 11px; height: 11px; border-radius: 0; background: #38bdf8;
+        -webkit-mask: var(--og-flake) center / contain no-repeat; mask: var(--og-flake) center / contain no-repeat; }
+      .og-crystal .og-p:nth-child(1) { background: #38bdf8; width: 12px; height: 12px; }
+      .og-crystal .og-p:nth-child(2) { background: #60a5fa; width: 9px;  height: 9px; }
+      .og-crystal .og-p:nth-child(3) { background: #7dd3fc; width: 13px; height: 13px; }
+      .og-crystal .og-p:nth-child(4) { background: #3b82f6; width: 10px; height: 10px; }
+      .og-crystal .og-p:nth-child(5) { background: #93c5fd; width: 12px; height: 12px; }
+      .og-crystal .og-p:nth-child(6) { background: #38bdf8; width: 9px;  height: 9px; }
+      html.og-crystal:not(.light) .og-p:nth-child(n) { background: #e0f2fe; }
       html.og-ust.light #appHeader, html.og-ust.light #dateStrip { --accent: var(--og-ust); background-image: linear-gradient(var(--og-ust-tl), var(--og-ust-tl)) !important; }
       html.og-ust:not(.light) #appHeader, html.og-ust:not(.light) #dateStrip { --accent: var(--og-ust-d); background-image: linear-gradient(var(--og-ust-td), var(--og-ust-td)) !important; }
       html.og-ust #dateStrip::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
@@ -155,6 +175,11 @@
     document.head.appendChild(style);
     if (SADE) root.classList.add('og-sade');
     if (ev.parcacik === 'yuvarlak') root.classList.add('og-round');
+    if (ev.parcacik === 'kristal') {
+      root.classList.add('og-crystal');
+      var svgFlake = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='15 15 170 170'><path d='" + flakePath(11) + "' fill='black'/></svg>";
+      root.style.setProperty('--og-flake', 'url("data:image/svg+xml,' + encodeURIComponent(svgFlake) + '")');
+    }
     if (ev.ustAlan) {
       var ua = ev.ustAlan;
       root.style.setProperty('--og-ust', ua.vurgu);
@@ -171,18 +196,19 @@
     var COLORS = konfetiTur === 'kar' ? ['#ffffff', '#dbeafe', '#bfdbfe'] : renkler.concat(['#FCD34D', '#34D399', '#60A5FA']);
 
     // Altı kollu kar tanesi (dolu çokgenlerden): merkez (100,100), kol uzunluğu 80
-    function flakePath() {
-      var cx = 100, cy = 100, hw = 4, d = '';
+    function flakePath(hw) {
+      var cx = 100, cy = 100, d = '';
+      hw = hw || 7;
       function seg(x1, y1, x2, y2) {
         var dx = x2 - x1, dy = y2 - y1, l = Math.sqrt(dx * dx + dy * dy), nx = -dy / l * hw, ny = dx / l * hw;
         d += 'M' + (x1 + nx).toFixed(1) + ' ' + (y1 + ny).toFixed(1) + 'L' + (x2 + nx).toFixed(1) + ' ' + (y2 + ny).toFixed(1) +
              'L' + (x2 - nx).toFixed(1) + ' ' + (y2 - ny).toFixed(1) + 'L' + (x1 - nx).toFixed(1) + ' ' + (y1 - ny).toFixed(1) + 'Z';
       }
       for (var k = 0; k < 6; k++) {
-        var a = Math.PI / 3 * k, bx = cx + 48 * Math.cos(a), by = cy + 48 * Math.sin(a);
+        var a = Math.PI / 3 * k, bx = cx + 46 * Math.cos(a), by = cy + 46 * Math.sin(a);
         seg(cx, cy, cx + 80 * Math.cos(a), cy + 80 * Math.sin(a));
-        seg(bx, by, bx + 27 * Math.cos(a - .87), by + 27 * Math.sin(a - .87));
-        seg(bx, by, bx + 27 * Math.cos(a + .87), by + 27 * Math.sin(a + .87));
+        seg(bx, by, bx + 28 * Math.cos(a - .87), by + 28 * Math.sin(a - .87));
+        seg(bx, by, bx + 28 * Math.cos(a + .87), by + 28 * Math.sin(a + .87));
       }
       return d;
     }
@@ -222,14 +248,16 @@
           var acik = root.classList.contains('light');
           var karRenk = acik ? ['#38bdf8', '#60a5fa', '#7dd3fc', '#3b82f6', '#93c5fd'] : ['#ffffff', '#e0f2fe', '#bae6fd'];
           var sekil = 'circle';
-          try { if (window.confetti.shapeFromPath) sekil = window.confetti.shapeFromPath({ path: flakePath() }); } catch (e) { sekil = 'circle'; }
+          var shapeOk = false;
+          try { if (window.confetti.shapeFromPath) { sekil = window.confetti.shapeFromPath({ path: flakePath() }); shapeOk = true; } } catch (e) { sekil = 'circle'; }
+          debugLabel('kar: ' + (shapeOk ? 'kristal' : 'DAIRE (yedek)') + ' | tema: ' + (acik ? 'acik' : 'koyu'));
           spawn = setInterval(function () {
             if (Date.now() > end) { clearInterval(spawn); return; }
-            for (var i = 0; i < 3; i++) {
+            for (var i = 0; i < 2; i++) {
               fire({ particleCount: 1, startVelocity: 0, angle: 90, spread: 30, gravity: .35, drift: (Math.random() - .5) * 1.2, flat: true,
-                ticks: 500, scalar: 1.4 + Math.random() * 1.3, shapes: [sekil], colors: karRenk, origin: { x: Math.random(), y: -.05 } });
+                ticks: 500, scalar: 2.2 + Math.random() * 1.4, shapes: [sekil], colors: karRenk, origin: { x: Math.random(), y: -.05 } });
             }
-          }, 110);
+          }, 120);
         } else {
           if (!o.rain) fire({ particleCount: 120, spread: 100, origin: { x: .5, y: .55 }, colors: COLORS });
           spawn = setInterval(function () {
@@ -244,13 +272,18 @@
             }
           }, 140);
         }
+        // Kar taneleri ~500 kare boyunca yavaşça silikleşerek erir; tuvali ancak hepsi bittikten sonra kaldır
+        var omur = konfetiTur === 'kar' ? Math.round(500 / 60 * 1000) + 700 : 3500;
+        var solTimer = setTimeout(function () {
+          canvas.style.transition = 'opacity .9s ease-out'; canvas.style.opacity = '0';
+        }, (o.duration || 3000) + omur - 900);
         function cleanup() {
-          clearInterval(spawn); clearTimeout(killer); cancelAnimationFrame(raf);
+          clearInterval(spawn); clearTimeout(killer); clearTimeout(solTimer); cancelAnimationFrame(raf);
           try { fire.reset(); } catch (e) {}
           if (canvas.parentNode) canvas.remove();
         }
         cleanupCurrent = cleanup;
-        killer = setTimeout(function () { cleanup(); if (cleanupCurrent === cleanup) cleanupCurrent = null; }, (o.duration || 3000) + 3500);
+        killer = setTimeout(function () { cleanup(); if (cleanupCurrent === cleanup) cleanupCurrent = null; }, (o.duration || 3000) + omur);
       });
     }
 
